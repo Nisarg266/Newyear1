@@ -3,7 +3,16 @@ import base64,json,re,io,xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parent
 template=(root/'index.template.html').read_text(encoding='utf-8-sig')
 style=(root/'style.css').read_text(encoding='utf-8-sig')
+gate_style=(root/'gate.css').read_text(encoding='utf-8-sig')
 app=(root/'app.js').read_text(encoding='utf-8-sig')
+gate_app=(root/'gate.js').read_text(encoding='utf-8-sig')
+tracks=list((root/'assets').glob('*.mp3'))
+if len(tracks)!=1:raise ValueError('Expected one user-supplied MP3 in assets/')
+template=template.replace('{{PALACE_AUDIO}}','data:audio/mpeg;base64,'+base64.b64encode(tracks[0].read_bytes()).decode('ascii'))
+for name in ['palace-backdrop','palace-mobile','palace-portal','palace-door-left','palace-door-right']:
+ path='assets/'+name+'.svg'
+ uri='data:image/svg+xml;base64,'+base64.b64encode((root/path).read_bytes()).decode('ascii')
+ template=template.replace('src="'+path+'"','src="'+uri+'"')
 photo_map=json.loads((root/'photos.json').read_text(encoding='utf-8-sig'))
 page_ids=['welcome','letter','smile','memories','promises','wishes','dreams','flowers','together','forever']
 files=sorted((root/'assets/scenes').glob('*.svg'))
@@ -56,6 +65,7 @@ for page,p in zip(page_ids,files):
   photo_pages.append(page)
  assets[p.stem]='data:image/svg+xml;base64,'+base64.b64encode(svg.encode('utf-8')).decode('ascii')
 template=template.replace('<link rel="stylesheet" href="style.css">','<style id="storyStyle">'+style+'</style>')
+template=template.replace('<link rel="stylesheet" href="gate.css">','<style id="gateStyle">'+gate_style+'</style>')
 finale_files=photo_map.get('finale',[])
 if not isinstance(finale_files,list):raise ValueError('finale must be a list of photo paths')
 finale_files=finale_files or [photo_map[p] for p in page_ids if photo_map.get(p)]
@@ -64,5 +74,6 @@ if last_photo:finale_files=[*finale_files,last_photo]
 finale_photos=[photo_data(p,optimize=True) for p in finale_files]
 data='window.SCENE_ASSETS='+json.dumps(assets,separators=(',',':'))+';window.PHOTO_PAGES='+json.dumps(photo_pages)+';window.FINALE_PHOTOS='+json.dumps(finale_photos,separators=(',',':'))+';window.FINALE_LAST='+json.dumps(bool(last_photo))+';'
 template=template.replace('<script src="app.js"></script>','<script id="sceneAssets">'+data+'</script>\n<script id="storyApp">'+app.replace('</script','<\\/script')+'</script>')
+template=template.replace('<script src="gate.js"></script>','<script id="gateApp">'+gate_app.replace('</script','<\\/script')+'</script>')
 (root/'index.html').write_text(template,encoding='utf-8')
 print('Built standalone index.html with',len(assets)+1,'pages,',len(photo_pages),'photo pages and',len(finale_photos),'finale photos')

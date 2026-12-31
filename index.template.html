@@ -6,9 +6,35 @@
 <meta name="theme-color" content="#32162b">
 <title>For My Rusmlai · A New Year Love Story</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gate.css">
 </head>
 <body>
-<div class="book" id="book">
+<audio id="palaceAudio" src="{{PALACE_AUDIO}}" loop preload="auto" playsinline></audio>
+<section id="palaceGate" class="palace-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <img class="palace-backdrop" src="assets/palace-backdrop.svg" alt="">
+  <img class="palace-backdrop-mobile" src="assets/palace-mobile.svg" alt="">
+  <div class="palace-vignette" aria-hidden="true"></div>
+  <div class="palace-content">
+    <header class="palace-heading">
+      <p class="palace-kicker"><span aria-hidden="true">✦</span> A royal New Year surprise <span aria-hidden="true">✦</span></p>
+      <h1 id="gateTitle">Happy New Year <em>My Wife</em></h1>
+      <p class="palace-dedication">For My Rusmlai <span aria-hidden="true">♥</span></p>
+    </header>
+    <div class="portal-wrap" aria-hidden="true">
+      <div class="gate-portal">
+        <img class="portal-art" src="assets/palace-portal.svg" alt="">
+        <img class="gate-door door-left" src="assets/palace-door-left.svg" alt="">
+        <img class="gate-door door-right" src="assets/palace-door-right.svg" alt="">
+      </div>
+    </div>
+    <div class="palace-action">
+      <button id="openPalace" class="open-palace" type="button"><span aria-hidden="true">♥</span> Open the palace <span aria-hidden="true">→</span></button>
+      <p>Tap to begin · Music 50%</p>
+    </div>
+  </div>
+</section>
+<div id="gateCelebration" class="gate-celebration" aria-hidden="true"></div>
+<div class="book" id="book" inert aria-hidden="true">
   <main id="stage" class="stage" aria-label="Our love story"></main>
   <footer class="navigation" aria-label="Story navigation">
     <div class="nav-inner">
@@ -22,5 +48,6 @@
   <div id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 </div>
 <script src="app.js"></script>
+<script src="gate.js"></script>
 </body>
 </html>

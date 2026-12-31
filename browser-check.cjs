@@ -22,6 +22,16 @@ proc.stderr.on('data',async data=>{
  await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
  await send('Page.navigate',{url:pathToFileURL(path.resolve('index.html')).href});
  await sleep(850);
+ if(label==='desktop'||label==='mobile'){
+  const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(label+'-gate.png',Buffer.from(shot.data,'base64'));
+ }
+ const button=await evaluate('document.querySelector("#openPalace").getBoundingClientRect().toJSON()');
+ const x=button.x+button.width/2,y=button.y+button.height/2;
+ await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});
+ await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});
+ await sleep(2050);
+ console.log(label,'audio',await evaluate('JSON.stringify({volume:document.querySelector("#palaceAudio").volume,loop:document.querySelector("#palaceAudio").loop,paused:document.querySelector("#palaceAudio").paused,time:document.querySelector("#palaceAudio").currentTime,ready:document.querySelector("#palaceAudio").readyState,error:document.querySelector("#palaceAudio").error?.code,gateHidden:document.querySelector("#palaceGate").hidden})'));
  const bounds=await evaluate('JSON.stringify({width:innerWidth,height:innerHeight,scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight,stage:document.querySelector(".stage").getBoundingClientRect().toJSON(),copy:document.querySelector(".copy").getBoundingClientRect().toJSON(),nav:document.querySelector(".navigation").getBoundingClientRect().toJSON(),image:document.querySelector(".artwork img").naturalWidth})');
  console.log(label,bounds);
  if(label==='desktop'||label==='mobile'){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(label+'-check.png',Buffer.from(shot.data,'base64'))}
